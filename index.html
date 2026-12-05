@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Game &amp; App Vault</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: sans-serif;
+    background: #060b14;
+    background-image: radial-gradient(circle at 20% 10%, rgba(37,99,235,0.28), transparent 45%),
+                      radial-gradient(circle at 80% 20%, rgba(56,189,248,0.18), transparent 40%);
+    color: #eef5ff;
+    min-height: 100vh;
+  }
+  .box {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #0b172c;
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  h1 { margin: 0; font-size: 20px; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: #8ea5c7; }
+  button {
+    cursor: pointer;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: #102342;
+    color: #eef5ff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  button:hover { background: #17335e; }
+  .primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .primary:hover { background: #0ea5e9; }
+  .danger {
+    background: rgba(248,113,113,0.16);
+    border-color: rgba(248,113,113,0.45);
+    color: #fecaca;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  input[type="search"], input[type="text"], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(56,189,248,0.28);
+    background: #071020;
+    color: #eef5ff;
+    font-size: 14px;
+  }
+  #searchBox { width: 240px; max-width: 100%; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #0c1930;
+    border: 1px solid rgba(56,189,248,0.22);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card h3 { margin: 6px 0 4px; font-size: 17px; }
+  .card p { margin: 0; font-size: 13px; color: #9cb2d4; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.14);
+    color: #7dd3fc;
+  }
+  .row { display: flex; gap: 8px; }
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    background: #0b172c;
+    border: 1px dashed rgba(56,189,248,0.3);
+    border-radius: 14px;
+  }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    padding: 16px;
+    z-index: 9999;
+    overflow-y: auto;
+  }
+  .modal-bg.show { display: block; }
+  .modal {
+    max-width: 520px;
+    margin: 30px auto;
+    background: #0c1930;
+    border: 1px solid rgba(56,189,248,0.4);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; margin-bottom: 5px; color: #cfe2ff; }
+  textarea { min-height: 120px; font-family: monospace; font-size: 12px; }
+  .runner {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #050a14;
+    z-index: 10000;
+  }
+  .runner.show { display: block; }
+  .runner-top {
+    height: 48px;
+    padding: 0 12px;
+    background: #0b172c;
+    border-bottom: 1px solid rgba(56,189,248,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  iframe {
+    width: 100%;
+    height: calc(100% - 48px);
+    border: 0;
+    background: #060b14;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">
+    <div>
+      <h1>Game &amp; App Vault</h1>
+      <p class="sub">ကိုယ်ပိုင် HTML ဂိမ်းများနှင့် App များကို စုစည်းဖွင့်လှစ်ရန်</p>
+    </div>
+    <button type="button" class="primary" onclick="openModal()">+ ဂိမ်း / App ထည့်ရန်</button>
+  </div>
+
+  <div class="bar">
+    <div class="tabs">
+      <button type="button" class="tab active" id="tab-all" onclick="setFilter('all')">အားလုံး</button>
+      <button type="button" class="tab" id="tab-game" onclick="setFilter('game')">ဂိမ်းများ</button>
+      <button type="button" class="tab" id="tab-app" onclick="setFilter('app')">App များ</button>
+    </div>
+    <input type="search" id="searchBox" placeholder="ရှာဖွေရန်..." oninput="renderList()" />
+  </div>
+
+  <div class="grid" id="listGrid"></div>
+</div>
+
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <h2 style="margin:0 0 12px;">ဂိမ်း / App အသစ်ထည့်ရန်</h2>
+    <div class="field">
+      <label>.html ဖိုင် ရွေးရန် (ရွေးချယ်စရာ)</label>
+      <input type="file" id="filePick" accept=".html,.htm" onchange="readFile(this)" />
+    </div>
+    <div class="field">
+      <label>အမည်</label>
+      <input type="text" id="inTitle" placeholder="ဥပမာ - My Game" />
+    </div>
+    <div class="field">
+      <label>အမျိုးအစား</label>
+      <select id="inCat">
+        <option value="game">Game (ဂိမ်း)</option>
+        <option value="app">App (အက်ပလီကေးရှင်း)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>ဖော်ပြချက်</label>
+      <input type="text" id="inDesc" placeholder="အတိုချုံး ဖော်ပြချက်" />
+    </div>
+    <div class="field">
+      <label>HTML ကုဒ်</label>
+      <textarea id="inHtml" placeholder="<!DOCTYPE html>..."></textarea>
+    </div>
+    <div class="row" style="justify-content:flex-end;">
+      <button type="button" onclick="closeModal()">ပိတ်ရန်</button>
+      <button type="button" class="primary" onclick="saveItem()">သိမ်းဆည်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<div class="runner" id="runnerBox">
+  <div class="runner-top">
+    <span id="runnerName" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+    <button type="button" onclick="closeRunner()">ထွက်မည်</button>
+  </div>
+  <iframe id="runnerFrame" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock"></iframe>
+</div>
+
+<script>
+  var KEY = "vault_items_simple_v1";
+  var mem = [];
+  var curFilter = "all";
+
+  function getItems() {
+    try {
+      var d = localStorage.getItem(KEY);
+      if (d) { mem = JSON.parse(d) || []; }
+    } catch (e) {}
+    return mem;
+  }
+
+  function putItems(arr) {
+    mem = arr;
+    try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function openModal() {
+    document.getElementById("filePick").value = "";
+    document.getElementById("inTitle").value = "";
+    document.getElementById("inCat").value = "game";
+    document.getElementById("inDesc").value = "";
+    document.getElementById("inHtml").value = "";
+    document.getElementById("addModal").className = "modal-bg show";
+  }
+
+  function closeModal() {
+    document.getElementById("addModal").className = "modal-bg";
+  }
+
+  function readFile(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var txt = String(r.result || "");
+      document.getElementById("inHtml").value = txt;
+      var m = txt.match(/<title[^>]*>([^<]+)<\/title>/i);
+      if (!document.getElementById("inTitle").value.trim()) {
+        document.getElementById("inTitle").value = m ? m[1].trim() : f.name.replace(/\.html?$/i, "");
+      }
+    };
+    r.readAsText(f);
+  }
+
+  function saveItem() {
+    var html = document.getElementById("inHtml").value;
+    if (!html.trim()) {
+      alert("HTML ကုဒ် သို့မဟုတ် ဖိုင် ထည့်ပေးပါ");
+      return;
+    }
+    var title = document.getElementById("inTitle").value.trim();
+    if (!title) {
+      var m = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+      title = m ? m[1].trim() : "Untitled";
+    }
+    var cat = document.getElementById("inCat").value;
+    var desc = document.getElementById("inDesc").value.trim() || "HTML item";
+    var items = getItems();
+    items.unshift({
+      id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+      title: title,
+      cat: cat,
+      desc: desc,
+      html: html
+    });
+    putItems(items);
+    closeModal();
+    renderList();
+  }
+
+  function delItem(id) {
+    if (!confirm("ဒီအရာကို ဖျက်မှာ သေချာလား?")) return;
+    var items = getItems().filter(function (x) { return x.id !== id; });
+    putItems(items);
+    renderList();
+  }
+
+  function runItem(id) {
+    var found = getItems().find(function (x) { return x.id === id; });
+    if (!found) return;
+    document.getElementById("runnerName").textContent = found.title;
+    document.getElementById("runnerFrame").srcdoc = found.html;
+    document.getElementById("runnerBox").className = "runner show";
+  }
+
+  function closeRunner() {
+    document.getElementById("runnerBox").className = "runner";
+    document.getElementById("runnerFrame").srcdoc = "";
+  }
+
+  function setFilter(f) {
+    curFilter = f;
+    document.getElementById("tab-all").className = "tab" + (f === "all" ? " active" : "");
+    document.getElementById("tab-game").className = "tab" + (f === "game" ? " active" : "");
+    document.getElementById("tab-app").className = "tab" + (f === "app" ? " active" : "");
+    renderList();
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function renderList() {
+    var grid = document.getElementById("listGrid");
+    var q = document.getElementById("searchBox").value.trim().toLowerCase();
+    var items = getItems().filter(function (x) {
+      var okCat = curFilter === "all" || x.cat === curFilter;
+      var okQ = !q || (x.title && x.title.toLowerCase().indexOf(q) !== -1) || (x.desc && x.desc.toLowerCase().indexOf(q) !== -1);
+      return okCat && okQ;
+    });
+
+    if (items.length === 0) {
+      grid.innerHTML = '<div class="empty"><p style="margin:0 0 12px;color:#8ea5c7;">စာရင်းထဲတွင် မရှိသေးပါ။</p><button type="button" class="primary" onclick="openModal()">+ ဂိမ်း / App ထည့်ရန်</button></div>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      html += '<div class="card">' +
+        '<div><span class="tag">' + (it.cat === "app" ? "APP" : "GAME") + '</span>' +
+        '<h3>' + esc(it.title) + '</h3>' +
+        '<p>' + esc(it.desc) + '</p></div>' +
+        '<div class="row"><button type="button" class="primary" onclick="runItem(\'' + esc(it.id) + '\')">ဖွင့်ရန်</button>' +
+        '<button type="button" class="danger" onclick="delItem(\'' + esc(it.id) + '\')">ဖျက်ရန်</button></div>' +
+        '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  renderList();
+</script>
+</body>
+        </html>
+        
